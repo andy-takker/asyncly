@@ -40,7 +40,7 @@ class CatfactClient(BaseHttpClient):
     ) -> CatfactModel:
         return await self._make_req(
             method=hdrs.METH_GET,
-            url=self._url / "fact/json",
+            url=self._url / "fact",
             handlers=self.MODEL_CATFACT_HANDLERS,
             timeout=timeout,
         )
@@ -49,6 +49,9 @@ class CatfactClient(BaseHttpClient):
         self,
         timeout: TimeoutType = DEFAULT_TIMEOUT,
     ) -> CatfactStruct:
+        # Demo only: catfact.ninja serves JSON and has no msgpack endpoint.
+        # This method shows a msgspec msgpack handler and is exercised only
+        # against the local mock server in examples/test_catfact_client.py.
         return await self._make_req(
             method=hdrs.METH_GET,
             url=self._url / "fact/msgpack",
