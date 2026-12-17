@@ -4,6 +4,7 @@
 
 # Asyncly
 
+[![CI](https://github.com/andy-takker/asyncly/actions/workflows/ci.yaml/badge.svg?branch=master)](https://github.com/andy-takker/asyncly/actions/workflows/ci.yaml?query=branch%3Amaster)
 [![PyPI version](https://img.shields.io/pypi/v/asyncly.svg)](https://pypi.org/project/asyncly/)
 [![Python versions](https://img.shields.io/pypi/pyversions/asyncly.svg)](https://pypi.org/project/asyncly/)
 [![License](https://img.shields.io/pypi/l/asyncly.svg)](https://pypi.org/project/asyncly/)
@@ -22,7 +23,8 @@ asyncly gives you two pieces that fit together:
   to simulate upstreams and socket faults, assert what your client sent, and
   even route through a mock proxy.
 
-📖 **[Read the full documentation →](https://andy-takker.github.io/asyncly/)**
+📖 **[Documentation](https://andy-takker.github.io/asyncly/)** ·
+📦 **[PyPI](https://pypi.org/project/asyncly/)**
 
 ## Installation
 
@@ -92,6 +94,29 @@ async def test_fetch_fact() -> None:
 
 Prefer fixtures over boilerplate? asyncly ships a pytest plugin with `mock_service`
 and `mock_proxy`. See the [Quickstart](https://andy-takker.github.io/asyncly/) for more.
+
+### Testing retries: 503 → 503 → 200
+
+`SequenceResponse` returns a different response on each call, so a retry policy
+can be checked end to end against a real socket:
+
+```python
+service.register(
+    "get_fact",
+    SequenceResponse(
+        [
+            ContentResponse(status=HTTPStatus.SERVICE_UNAVAILABLE),
+            ContentResponse(status=HTTPStatus.SERVICE_UNAVAILABLE),
+            JsonResponse({"fact": "Cats sleep a lot.", "length": 17}),
+        ]
+    ),
+)
+# ... call the code under test, then:
+service.assert_called("get_fact", times=3)
+```
+
+Full test in a FastAPI service:
+[catfact-demo-service `test_level5_srvmocker.py`](https://github.com/andy-takker/catfact-demo-service/blob/cb1c5fececfe62f342b80a8b5ab21e24bbd2f994/tests/presentors/rest/api/v1/catfact/test_level5_srvmocker.py#L24-L43).
 
 ## Why asyncly?
 

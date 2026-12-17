@@ -55,7 +55,8 @@ async def test_fetch_catfact_msgpack(
 @pytest.fixture
 async def catfact_service() -> AsyncIterator[MockService]:
     routes = [
-        MockRoute("GET", "/fact/json", "json_catfact"),
+        MockRoute("GET", "/fact", "json_catfact"),
+        # Demo-only route: the real catfact.ninja API has no msgpack endpoint.
         MockRoute("GET", "/fact/msgpack", "msgpack_catfact"),
     ]
     async with start_service(routes) as service:
